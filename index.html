@@ -863,6 +863,17 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
   </div>
 </section>
 
+<!-- ===================== POST-WEDDING (se previsto) ===================== -->
+<section class="sec alt postwed" id="postwedding" hidden>
+  <div class="wrap" style="text-align:center">
+    <p class="eyebrow rv rv-track" id="postweddingWhen"></p>
+    <h2 class="sec-title gold-text rv rv-title">Post-wedding</h2>
+    <p class="small rv" style="margin-top:6px">Colazione in piscina · in masseria</p>
+    <div class="rule rv"><i></i></div>
+    <p class="lead rv" style="margin-top:24px">La festa non finisce a mezzanotte: la mattina dopo ci ritroviamo a bordo piscina per una colazione lenta, tra un tuffo e gli ultimi brindisi.</p>
+  </div>
+</section>
+
 <!-- ===================== CONFERMA ===================== -->
 <section class="sec rsvp" id="conferma">
   <div class="wrap">
@@ -889,6 +900,13 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
           <p class="sub" id="poolDate"></p>
           <div class="guests" id="guestsPool"></div>
           <p class="counter" id="counterPool"></p>
+        </div>
+        <div class="rsvp-part" id="postCol" hidden>
+          <div class="rule"><i></i></div>
+          <h3 class="gold-text">Il post-wedding</h3>
+          <p class="sub" id="postDate"></p>
+          <div class="guests" id="guestsPost"></div>
+          <p class="counter" id="counterPost"></p>
         </div>
       </div>
     </div>
@@ -952,6 +970,7 @@ const WEDDING = {
   icsStart: '20270826T150000Z', icsEnd: '20270827T000000Z',
   title: 'Matrimonio Noemi e Davide',
   prewedding: '25 agosto 2027 · dalle 19:00',
+  postwedding: '27 agosto 2027 · dalle 10:00',
   nightPre: 'Mercoledì 25 agosto',
   nightWedding: 'Giovedì 26 agosto'
 };
@@ -1175,6 +1194,8 @@ $('ibanHolder').textContent = GIFT.holder;
 $('ibanCode').textContent = GIFT.iban;
 $('preweddingWhen').textContent = WEDDING.prewedding;
 $('poolDate').textContent = WEDDING.prewedding.split('·')[0].trim();
+$('postweddingWhen').textContent = WEDDING.postwedding;
+$('postDate').textContent = WEDDING.postwedding.split('·')[0].trim();
 
 /* —— ingresso delle sezioni —— */
 const revealObs = new IntersectionObserver(entries => entries.forEach(x => {
@@ -1334,8 +1355,8 @@ const DEMO = {
   family: { id: 'demo', pernotto: demoFull, nome_hotel: 'Masseria Capece', link_hotel: '', indirizzo_hotel: 'Pezze di Greco, Fasano (BR)',
             coordinate_hotel: '40.7941,17.4135', intolleranze: '', notte_pre: demoFull, notte_matrimonio: true },
   guests: [
-    { id: 1, nome: 'Mario Rossi', presenza_matrimonio: true, presenza_pool_party: demoFull, pool_party_invited: demoFull },
-    { id: 2, nome: 'Anna Rossi', presenza_matrimonio: true, presenza_pool_party: false, pool_party_invited: demoFull },
+    { id: 1, nome: 'Mario Rossi', presenza_matrimonio: true, presenza_pool_party: demoFull, pool_party_invited: demoFull, post_wedding_invited: demoFull, presenza_post_wedding: demoFull },
+    { id: 2, nome: 'Anna Rossi', presenza_matrimonio: true, presenza_pool_party: false, pool_party_invited: demoFull, post_wedding_invited: demoFull, presenza_post_wedding: false },
     { id: 3, nome: 'Giulia Rossi', presenza_matrimonio: false, presenza_pool_party: false, pool_party_invited: false }
   ]
 };
@@ -1403,8 +1424,11 @@ async function loadData() {
 
 
 function renderGuests() {
-  const wed = $('guestsWedding'), pool = $('guestsPool');
-  wed.innerHTML = ''; pool.innerHTML = '';
+  const wed = $('guestsWedding'), pool = $('guestsPool'), post = $('guestsPost');
+  wed.innerHTML = ''; pool.innerHTML = ''; post.innerHTML = '';
+  const hasPost = guests.some(g => g.post_wedding_invited);
+  $('postCol').hidden = !hasPost;
+  $('postwedding').hidden = !hasPost;
   const hasPool = guests.some(g => g.pool_party_invited);
   $('poolCol').hidden = !hasPool;
   $('rsvpCols').classList.toggle('two', hasPool);
@@ -1413,6 +1437,7 @@ function renderGuests() {
   guests.forEach(g => {
     wed.appendChild(pickButton(g.nome, !!g.presenza_matrimonio, on => g.presenza_matrimonio = on));
     if (g.pool_party_invited) pool.appendChild(pickButton(g.nome, !!g.presenza_pool_party, on => g.presenza_pool_party = on));
+    if (g.post_wedding_invited) post.appendChild(pickButton(g.nome, !!g.presenza_post_wedding, on => g.presenza_post_wedding = on));
   });
   if (!guests.length) emptyState('Nessun invitato associato a questo invito.');
   updateCounters();
@@ -1423,6 +1448,8 @@ function updateCounters() {
   const pt = guests.filter(g => g.pool_party_invited);
   $('counterWedding').innerHTML = guests.length ? `<b>${w}</b> di ${guests.length} partecipanti` : '';
   $('counterPool').innerHTML = pt.length ? `<b>${pt.filter(g => g.presenza_pool_party).length}</b> di ${pt.length} partecipanti` : '';
+  const po = guests.filter(g => g.post_wedding_invited);
+  $('counterPost').innerHTML = po.length ? `<b>${po.filter(g => g.presenza_post_wedding).length}</b> di ${po.length} partecipanti` : '';
 }
 
 async function confirmRSVP() {
@@ -1435,7 +1462,7 @@ async function confirmRSVP() {
     /* una sola chiamata protetta: il database accetta modifiche solo per la famiglia di questo token */
     const { data: ok, error } = await supabaseClient.rpc('save_rsvp', {
       p_token: token,
-      p_guests: guests.map(g => ({ id: g.id, matrimonio: !!g.presenza_matrimonio, prewedding: !!g.presenza_pool_party })),
+      p_guests: guests.map(g => ({ id: g.id, matrimonio: !!g.presenza_matrimonio, prewedding: !!g.presenza_pool_party, postwedding: !!g.presenza_post_wedding })),
       p_note: notes
     });
     if (error || ok !== true) throw (error || new Error('invito non trovato'));

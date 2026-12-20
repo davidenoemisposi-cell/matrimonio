@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Inviti — Noemi e Davide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#465744;--mid:#566A55;--soft:#7A8870;--paper:#F2EADB;--card:#FBF5E6;--page:#EAE1D0;--gold:#B08A3E;--line:rgba(70,87,68,.2);--bad:#A2553F;
+  --serif:"Cormorant Garamond",Georgia,serif;--script:"Pinyon Script",cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font:500 17px/1.4 var(--serif);-webkit-font-smoothing:antialiased;padding-bottom:80px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* accesso */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate-card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:34px 28px;text-align:center;box-shadow:0 24px 50px -34px rgba(40,48,34,.6)}
+.gate-card h1{font:400 3rem/1 var(--script);color:var(--gold);margin-bottom:6px}
+.gate-card p{color:var(--soft);font-style:italic;margin-bottom:20px}
+.gate-card input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:12px;text-align:center}
+.gate-card .msg{margin:16px 0 0;font-style:normal;color:var(--ink)}
+.gate-card .msg.err{color:var(--bad)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid var(--mid);border-radius:999px;background:none;color:var(--mid);
+  font-size:.72rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;transition:background .2s,color .2s}
+.btn:hover,.btn.solid{background:var(--mid);color:var(--card)}
+.btn.solid:hover{background:var(--ink)}
+.btn.sm{padding:7px 13px;font-size:.66rem}
+.btn.danger{border-color:rgba(162,85,63,.5);color:var(--bad)}
+.btn.danger:hover{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* testata */
+.top{position:sticky;top:0;z-index:5;background:rgba(234,225,208,.96);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.top h1{font:400 2rem/1 var(--script);color:var(--gold);margin-right:auto}
+.top .when{font-size:.85rem;color:var(--soft);font-style:italic}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7DA36B;margin-right:6px;vertical-align:1px}
+.dot.off{background:var(--bad)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat b{display:block;font:600 1.9rem/1.1 var(--serif);color:var(--ink)}
+.stat span{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.stat small{display:block;margin-top:2px;color:var(--soft);font-style:italic;font-size:.9rem}
+
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tools input,.tools select{padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.tools input{flex:1 1 200px}
+.tools .new{display:flex;gap:8px;flex:1 1 300px}
+.tools .new input{flex:1}
+
+/* invito */
+.fam{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;box-shadow:0 18px 30px -28px rgba(40,48,34,.55)}
+.fam-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.fname{flex:1 1 220px;min-width:0;font:italic 500 1.45rem/1.2 var(--serif);border:1px solid transparent;border-radius:6px;background:none;padding:4px 8px;margin-left:-8px}
+.fname:hover,.gname:hover{border-color:var(--line)}
+.fname:focus,.gname:focus,.note textarea:focus{outline:none;border-color:var(--mid);background:#fff}
+.badge{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.badge.ok{border-color:rgba(125,163,107,.7);color:#4E7A3C;background:rgba(125,163,107,.12)}
+.guests{padding:6px 16px}
+.g{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed var(--line)}
+.g:last-child{border-bottom:0}
+.gname{flex:1 1 180px;min-width:0;font-weight:600;border:1px solid transparent;border-radius:6px;background:none;padding:5px 8px;margin-left:-8px}
+.ev{display:flex;align-items:center;gap:6px;font-size:.92rem}
+.ev .lab{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.ev label{display:flex;align-items:center;gap:4px;color:var(--soft);font-style:italic;cursor:pointer}
+.ev input[type=checkbox]{width:16px;height:16px;accent-color:var(--mid)}
+.pill{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:none;font-size:.85rem;color:var(--soft);min-width:92px}
+.pill.yes{background:var(--mid);border-color:var(--mid);color:var(--card)}
+.pill.no{border-color:rgba(162,85,63,.45);color:var(--bad)}
+.x{border:0;background:none;color:var(--soft);font-size:1.2rem;line-height:1;padding:4px 8px;border-radius:6px}
+.x:hover{color:var(--bad);background:rgba(162,85,63,.1)}
+.add{display:flex;gap:8px;padding:10px 0 6px}
+.add input{flex:1;padding:8px 12px;border:1px dashed var(--line);border-radius:6px;background:none}
+.opts{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font-size:.95rem}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.opts input[type=checkbox]{width:16px;height:16px;accent-color:var(--mid)}
+.opts select{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.note{padding:12px 16px 16px;border-top:1px solid var(--line)}
+.note .lab{display:block;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.note textarea{width:100%;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.5);resize:vertical;font-style:italic}
+.empty{text-align:center;color:var(--soft);font-style:italic;padding:40px 0}
+
+/* QR */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(36,46,37,.6);display:grid;place-items:center;padding:20px}
+.modal-card{background:var(--card);border-radius:10px;padding:26px;text-align:center;width:min(360px,100%)}
+.modal-card h2{font:italic 500 1.5rem var(--serif);margin-bottom:12px}
+.modal-card canvas{width:100%;max-width:260px;height:auto;image-rendering:pixelated}
+.modal-card .url{display:block;margin:12px 0 16px;font:12px/1.4 Consolas,monospace;color:var(--soft);word-break:break-all}
+.modal-card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);background:var(--ink);color:var(--card);padding:11px 22px;border-radius:999px;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;transition:transform .35s;z-index:30;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.toast.err{background:var(--bad)}
+@media (max-width:640px){ .ev{flex:1 1 100%} .gname{flex-basis:100%} }
+</style>
+</head>
+<body>
+
+<!-- accesso -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <h1>Inviti</h1>
+    <p>Noemi e Davide · area riservata</p>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="La tua email" autocomplete="email" required>
+      <button class="btn solid" id="loginBtn">Inviami il link di accesso</button>
+    </form>
+    <p class="msg" id="gateMsg" hidden></p>
+    <p style="margin:18px 0 0"><button class="btn sm" id="logoutGate" hidden>Esci</button></p>
+  </div>
+</div>
+
+<!-- dashboard -->
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <h1>Inviti</h1>
+    <span class="when" id="when"></span>
+    <a class="btn sm" href="./" target="_blank" rel="noopener">Apri il sito</a>
+    <button class="btn sm" id="logout">Esci</button>
+  </div></header>
+  <div class="wrap">
+    <section class="stats" id="stats"></section>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Cerca un nome…">
+      <select id="filter">
+        <option value="">Tutti gli inviti</option>
+        <option value="si">Hanno risposto</option>
+        <option value="no">In attesa di risposta</option>
+        <option value="note">Con note o intolleranze</option>
+      </select>
+      <form class="new" id="newForm">
+        <input id="newName" placeholder="Nuovo invito, es. Famiglia Bianchi" required>
+        <button class="btn solid">Aggiungi</button>
+      </form>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <h2 id="qrTitle"></h2>
+    <canvas id="qrCanvas"></canvas>
+    <span class="url" id="qrUrl"></span>
+    <div class="row">
+      <a class="btn sm solid" id="qrDl">Scarica PNG</a>
+      <button class="btn sm" id="qrCopy">Copia link</button>
+      <button class="btn sm" id="qrClose">Chiudi</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* =========================================================
+   DASHBOARD DEGLI INVITI
+   Legge e scrive direttamente sul database: il sito degli invitati usa gli stessi dati,
+   quindi ogni modifica fatta qui si vede subito nel link personale della famiglia.
+   Accesso: link ricevuto per email, valido solo per gli indirizzi autorizzati nel database.
+   ========================================================= */
+const SITE = location.origin + location.pathname.replace(/[^/]*$/, '');
+const PLACES = {
+  'Masseria Capece':    { indirizzo: 'Pezze di Greco, Fasano (BR)', coord: '40.7941,17.4135' },
+  'Masseria La Macina': { indirizzo: 'SS 379 · Contrada Torre Spaccata, Fasano (BR)', coord: '40.8718,17.4014' }
+};
+const DEMO = new URLSearchParams(location.search).has('demo');
+const sb = window.supabaseClient;
+const $ = id => document.getElementById(id);
+
+/* piccolo aiuto per costruire elementi senza mai interpretare come HTML ciò che scrivono gli invitati */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => c != null && c !== false && el.append(c));
+  return el;
+}
+let toastT;
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', err ? 4500 : 1600); }
+
+/* ---------- dati ---------- */
+const must = r => { if (r.error) throw r.error; return r.data; };
+const real = {
+  async load() {
+    const [f, g] = await Promise.all([sb.from('families').select('*'), sb.from('guests').select('*')]);
+    const fams = must(f), gs = must(g);
+    return fams.map(x => ({ ...x, guests: gs.filter(y => y.family_id === x.id) }));
+  },
+  async addFamily(nome) { return { ...must(await sb.from('families').insert({ nome_famiglia: nome }).select().single()), guests: [] }; },
+  async updFamily(id, patch) { must(await sb.from('families').update(patch).eq('id', id).select()); },
+  async delFamily(id) { must(await sb.from('guests').delete().eq('family_id', id).select()); must(await sb.from('families').delete().eq('id', id).select()); },
+  async addGuest(family_id, nome) { return must(await sb.from('guests').insert({ family_id, nome, presenza_matrimonio: false, presenza_pool_party: false, pool_party_invited: false }).select().single()); },
+  async updGuest(id, patch) { must(await sb.from('guests').update(patch).eq('id', id).select()); },
+  async delGuest(id) { must(await sb.from('guests').delete().eq('id', id).select()); }
+};
+/* anteprima senza database: admin.html?demo */
+let seq = 100;
+const mem = [
+  { id: 'f1', token: 'esempio-token-rossi', nome_famiglia: 'Famiglia Rossi', pernotto: true, nome_hotel: 'Masseria Capece', notte_pre: true, notte_matrimonio: true,
+    intolleranze: 'Anna è celiaca. Arriviamo il 25 nel pomeriggio.', risposto_il: '2027-03-02T18:20:00Z', guests: [
+      { id: 'g1', family_id: 'f1', nome: 'Mario Rossi', presenza_matrimonio: true, pool_party_invited: true, presenza_pool_party: true, post_wedding_invited: true, presenza_post_wedding: true },
+      { id: 'g2', family_id: 'f1', nome: 'Anna Rossi', presenza_matrimonio: true, pool_party_invited: true, presenza_pool_party: false, post_wedding_invited: true, presenza_post_wedding: true },
+      { id: 'g3', family_id: 'f1', nome: 'Giulia Rossi', presenza_matrimonio: false, pool_party_invited: false, presenza_pool_party: false, post_wedding_invited: false, presenza_post_wedding: false }] },
+  { id: 'f2', token: 'esempio-token-luca', nome_famiglia: 'Luca e Sara', pernotto: false, intolleranze: null, risposto_il: null, guests: [
+      { id: 'g4', family_id: 'f2', nome: 'Luca Bianchi', presenza_matrimonio: false, pool_party_invited: false, presenza_pool_party: false, post_wedding_invited: false, presenza_post_wedding: false },
+      { id: 'g5', family_id: 'f2', nome: 'Sara Verdi', presenza_matrimonio: false, pool_party_invited: false, presenza_pool_party: false, post_wedding_invited: false, presenza_post_wedding: false }] }
+];
+const fake = {
+  async load() { return JSON.parse(JSON.stringify(mem)); },
+  async addFamily(nome) { const f = { id: 'f' + (++seq), token: 'esempio-' + seq, nome_famiglia: nome, pernotto: false, guests: [] }; mem.push(f); return JSON.parse(JSON.stringify(f)); },
+  async updFamily(id, p) { Object.assign(mem.find(f => f.id === id), p); },
+  async delFamily(id) { mem.splice(mem.findIndex(f => f.id === id), 1); },
+  async addGuest(family_id, nome) { const g = { id: 'g' + (++seq), family_id, nome, presenza_matrimonio: false, pool_party_invited: false, presenza_pool_party: false, post_wedding_invited: false, presenza_post_wedding: false }; mem.find(f => f.id === family_id).guests.push(g); return { ...g }; },
+  async updGuest(id, p) { mem.forEach(f => f.guests.forEach(g => g.id === id && Object.assign(g, p))); },
+  async delGuest(id) { mem.forEach(f => f.guests = f.guests.filter(g => g.id !== id)); }
+};
+const api = DEMO ? fake : real;
+
+let data = [], lastJson = '', busy = 0;
+const byName = (a, b) => (a || '').localeCompare(b || '', 'it', { sensitivity: 'base' });
+
+async function refresh(force) {
+  try {
+    const fresh = await api.load();
+    fresh.sort((a, b) => byName(a.nome_famiglia, b.nome_famiglia));
+    fresh.forEach(f => f.guests.sort((a, b) => byName(a.nome, b.nome)));
+    const json = JSON.stringify(fresh);
+    if (force || json !== lastJson) { data = fresh; lastJson = json; render(); }
+    $('when').replaceChildren(h('i', { class: 'dot' }), 'Aggiornato alle ' + new Date().toLocaleTimeString('it-IT'));
+  } catch (e) {
+    console.error(e);
+    $('when').replaceChildren(h('i', { class: 'dot off' }), 'Collegamento non riuscito');
+  }
+}
+/* ogni modifica: scrive sul database, poi rilegge */
+async function save(fn, okMsg) {
+  busy++;
+  try { const r = await fn(); toast(okMsg || 'Salvato'); await refresh(true); return r; }
+  catch (e) { console.error(e); toast('Non salvato: ' + (e.message || 'errore'), true); await refresh(true); }
+  finally { busy--; }
+}
+
+/* ---------- vista ---------- */
+function fmtWhen(s) { const d = new Date(s); return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); }
+function linkOf(f) { return SITE + '?token=' + encodeURIComponent(f.token); }
+
+function renderStats() {
+  const gs = data.flatMap(f => f.guests), n = a => a.length;
+  const pre = gs.filter(g => g.pool_party_invited), post = gs.filter(g => g.post_wedding_invited);
+  const sleep = name => n(data.filter(f => f.pernotto && f.nome_hotel === name).flatMap(f => f.guests));
+  const stat = (big, label, small) => h('div', { class: 'stat' }, h('b', null, String(big)), h('span', null, label), small ? h('small', null, small) : null);
+  $('stats').replaceChildren(
+    stat(n(data), 'Inviti', n(data.filter(f => f.risposto_il)) + ' hanno risposto'),
+    stat(n(gs.filter(g => g.presenza_matrimonio)) + ' / ' + n(gs), 'Matrimonio', 'presenti su invitati'),
+    stat(n(pre.filter(g => g.presenza_pool_party)) + ' / ' + n(pre), 'Pre-wedding', 'presenti su invitati'),
+    stat(n(post.filter(g => g.presenza_post_wedding)) + ' / ' + n(post), 'Post-wedding', 'presenti su invitati'),
+    stat(n(data.filter(f => f.pernotto).flatMap(f => f.guests)), 'Pernotto', 'Capece ' + sleep('Masseria Capece') + ' · La Macina ' + sleep('Masseria La Macina')),
+    stat(n(data.filter(f => (f.intolleranze || '').trim())), 'Note', 'inviti con note o intolleranze')
+  );
+}
+
+function pill(on, answered, onToggle) {
+  return h('button', { class: 'pill ' + (on ? 'yes' : answered ? 'no' : ''), type: 'button', title: 'Tocca per cambiare', onclick: onToggle },
+    on ? 'Presente' : answered ? 'Assente' : 'In attesa');
+}
+function guestRow(f, g) {
+  const answered = !!f.risposto_il;
+  const event = (label, invKey, presKey) => h('div', { class: 'ev' },
+    h('span', { class: 'lab' }, label),
+    h('label', null, h('input', { type: 'checkbox', checked: !!g[invKey], onchange: e => save(() => api.updGuest(g.id, e.target.checked ? { [invKey]: true } : { [invKey]: false, [presKey]: false })) }), 'invitato'),
+    g[invKey] ? pill(!!g[presKey], answered, () => save(() => api.updGuest(g.id, { [presKey]: !g[presKey] }))) : null);
+  return h('div', { class: 'g' },
+    h('input', { class: 'gname', value: g.nome || '', 'aria-label': 'Nome', onchange: e => { const v = e.target.value.trim(); if (v && v !== g.nome) save(() => api.updGuest(g.id, { nome: v })); else e.target.value = g.nome; } }),
+    h('div', { class: 'ev' }, h('span', { class: 'lab' }, 'Matrimonio'), pill(!!g.presenza_matrimonio, answered, () => save(() => api.updGuest(g.id, { presenza_matrimonio: !g.presenza_matrimonio })))),
+    event('Pre-wedding', 'pool_party_invited', 'presenza_pool_party'),
+    event('Post-wedding', 'post_wedding_invited', 'presenza_post_wedding'),
+    h('button', { class: 'x', type: 'button', title: 'Togli questa persona', onclick: () => confirm('Togliere ' + g.nome + ' dall\'invito?') && save(() => api.delGuest(g.id), 'Tolto') }, '×'));
+}
+function familyCard(f) {
+  const place = f.nome_hotel || '';
+  const sel = h('select', { 'aria-label': 'Struttura', onchange: e => { const v = e.target.value, p = PLACES[v]; save(() => api.updFamily(f.id, { nome_hotel: v || null, indirizzo_hotel: p ? p.indirizzo : null, coordinate_hotel: p ? p.coord : null })); } },
+    h('option', { value: '' }, '— struttura —'),
+    Object.keys(PLACES).map(k => h('option', { value: k, selected: k === place }, k)),
+    place && !PLACES[place] ? h('option', { value: place, selected: true }, place) : null);
+  const check = (label, key) => h('label', null, h('input', { type: 'checkbox', checked: !!f[key], onchange: e => save(() => api.updFamily(f.id, { [key]: e.target.checked })) }), label);
+  const addForm = h('form', { class: 'add', onsubmit: e => { e.preventDefault(); const i = e.target.elements.n, v = i.value.trim(); if (v) save(() => api.addGuest(f.id, v), 'Aggiunto'); } },
+    h('input', { name: 'n', placeholder: 'Aggiungi una persona a questo invito', 'aria-label': 'Nuova persona' }), h('button', { class: 'btn sm' }, 'Aggiungi'));
+  return h('article', { class: 'fam' },
+    h('div', { class: 'fam-head' },
+      h('input', { class: 'fname', value: f.nome_famiglia || '', 'aria-label': 'Nome dell\'invito', onchange: e => { const v = e.target.value.trim(); if (v && v !== f.nome_famiglia) save(() => api.updFamily(f.id, { nome_famiglia: v })); else e.target.value = f.nome_famiglia; } }),
+      h('span', { class: 'badge' + (f.risposto_il ? ' ok' : '') }, f.risposto_il ? 'Risposto il ' + fmtWhen(f.risposto_il) : 'In attesa di risposta'),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => showQr(f) }, 'QR e link'),
+      h('a', { class: 'btn sm', href: linkOf(f), target: '_blank', rel: 'noopener' }, 'Apri invito'),
+      h('button', { class: 'btn sm danger', type: 'button', onclick: () => confirm('Eliminare l\'invito "' + f.nome_famiglia + '" con tutte le sue persone? Il suo QR smetterà di funzionare.') && save(() => api.delFamily(f.id), 'Eliminato') }, 'Elimina')),
+    h('div', { class: 'guests' }, f.guests.map(g => guestRow(f, g)), addForm),
+    h('div', { class: 'opts' }, check('Pernotto offerto', 'pernotto'),
+      f.pernotto ? [sel, check('Notte del 25', 'notte_pre'), check('Notte del 26', 'notte_matrimonio')] : null),
+    h('div', { class: 'note' }, h('span', { class: 'lab' }, 'Note e intolleranze scritte sul sito'),
+      h('textarea', { placeholder: 'Nessuna nota', 'aria-label': 'Note e intolleranze', onchange: e => { const v = e.target.value.trim(); if (v !== (f.intolleranze || '')) save(() => api.updFamily(f.id, { intolleranze: v || null })); } }, f.intolleranze || '')));
+}
+function render() {
+  renderStats();
+  const q = $('q').value.trim().toLowerCase(), flt = $('filter').value;
+  const rows = data.filter(f =>
+    (!q || (f.nome_famiglia || '').toLowerCase().includes(q) || f.guests.some(g => (g.nome || '').toLowerCase().includes(q))) &&
+    (flt === 'si' ? f.risposto_il : flt === 'no' ? !f.risposto_il : flt === 'note' ? (f.intolleranze || '').trim() : true));
+  $('list').replaceChildren(...(rows.length ? rows.map(familyCard) : [h('p', { class: 'empty' }, data.length ? 'Nessun invito corrisponde alla ricerca.' : 'Ancora nessun invito: aggiungine uno qui sopra.')]));
+}
+
+/* ---------- QR ---------- */
+let qrFamily = null;
+function showQr(f) {
+  qrFamily = f;
+  const url = linkOf(f), c = $('qrCanvas');
+  $('qrTitle').textContent = f.nome_famiglia; $('qrUrl').textContent = url;
+  if (typeof qrcode !== 'undefined') {
+    const qr = qrcode(0, 'Q'); qr.addData(url); qr.make();
+    const n = qr.getModuleCount(), CELL = 12, M = 4, size = (n + M * 2) * CELL, g = c.getContext('2d');
+    c.width = c.height = size; g.fillStyle = '#FBF5E6'; g.fillRect(0, 0, size, size); g.fillStyle = '#3F4C37';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + M) * CELL, (r + M) * CELL, CELL, CELL);
+    const a = $('qrDl'); a.href = c.toDataURL('image/png');
+    a.download = 'qr-' + (f.nome_famiglia || 'invito').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+  }
+  $('modal').hidden = false;
+}
+$('qrClose').onclick = () => $('modal').hidden = true;
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').hidden = true; });
+$('qrCopy').onclick = async () => { try { await navigator.clipboard.writeText(linkOf(qrFamily)); toast('Link copiato'); } catch (e) { toast('Copia non riuscita', true); } };
+
+/* ---------- comandi ---------- */
+$('q').addEventListener('input', render);
+$('filter').addEventListener('change', render);
+$('newForm').addEventListener('submit', async e => { e.preventDefault(); const v = $('newName').value.trim(); if (!v) return; const f = await save(() => api.addFamily(v), 'Invito creato'); if (f) $('newName').value = ''; });
+
+/* aggiornamento continuo: rilegge ogni 15 secondi, senza disturbare chi sta scrivendo */
+function typing() { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.id !== 'q'; }
+setInterval(() => { if (started && !document.hidden && !busy && !typing() && $('modal').hidden) refresh(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (started && !document.hidden && !busy && !typing()) refresh(); });
+
+/* ---------- accesso ---------- */
+let started = false;
+function start() { if (started) return; started = true; $('gate').hidden = true; $('app').hidden = false; refresh(true); }
+function gate(msg, err, loggedIn) {
+  $('app').hidden = true; $('gate').hidden = false;
+  $('gateMsg').hidden = !msg; $('gateMsg').textContent = msg || ''; $('gateMsg').className = 'msg' + (err ? ' err' : '');
+  $('loginForm').hidden = !!loggedIn; $('logoutGate').hidden = !loggedIn;
+}
+async function check() {
+  const { data: ok, error } = await sb.rpc('is_admin');
+  if (error) return gate('Collegamento al database non riuscito. Riprova tra poco.', true);
+  if (ok === true) start(); else gate('Questo indirizzo email non è autorizzato a vedere gli inviti.', true, true);
+}
+async function logout() { await sb.auth.signOut(); location.replace(location.pathname); }
+$('logout').onclick = logout; $('logoutGate').onclick = logout;
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('email').value.trim(); if (!email) return;
+  $('loginBtn').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+  $('loginBtn').disabled = false;
+  if (error) gate('Invio non riuscito: ' + error.message, true);
+  else gate('Ti abbiamo inviato un link a ' + email + '. Aprilo da questo dispositivo per entrare.');
+});
+(async function boot() {
+  if (DEMO) return start();
+  if (!sb) return gate('Servizio non disponibile.', true);
+  const { data: { session } } = await sb.auth.getSession();
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s && !started) check(); });
+  if (session) check(); else gate();
+})();
+</script>
+</body>
+</html>
