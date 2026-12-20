@@ -988,16 +988,14 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
   </div>
 </section>
 
-<!-- ===================== DOMANDE FREQUENTI ===================== -->
+<!-- ===================== WEDDING PLANNER DIGITALE ===================== -->
 <section class="sec alt" id="domande">
-  <div class="wrap">
-    <header class="sec-head">
-      <p class="eyebrow rv rv-track">Buono a sapersi</p>
-      <h2 class="sec-title gold-text rv rv-title">Domande frequenti</h2>
-      <div class="rule rv"><i></i></div>
-    </header>
-    <div class="faq rv" id="faqList"></div>
-    <p class="faq-more rv">Altre domande? <button type="button" class="linkish" id="faqChat">Chiedete qui</button></p>
+  <div class="wrap" style="text-align:center">
+    <p class="eyebrow rv rv-track">Avete una curiosità?</p>
+    <h2 class="sec-title gold-text rv rv-title">Chiedete pure</h2>
+    <div class="rule rv"><i></i></div>
+    <p class="lead rv" style="margin-top:22px;max-width:520px;margin-left:auto;margin-right:auto">Il nostro wedding planner digitale conosce orari, strade e programma a memoria, risponde a qualsiasi ora e, a differenza degli sposi, non è mai in ritardo.</p>
+    <p class="rv" style="margin-top:26px"><button type="button" class="btn" id="faqChat">Fategli una domanda</button></p>
   </div>
 </section>
 
@@ -1019,7 +1017,7 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
 </button>
 <div class="chat" id="chat" role="dialog" aria-label="Informazioni sul matrimonio" aria-hidden="true">
   <div class="chat-head">
-    <div><h3>Chiedete pure</h3><p>Solo informazioni sul matrimonio</p></div>
+    <div><h3>Chiedete pure</h3><p>Il wedding planner digitale</p></div>
     <button type="button" id="chatClose" aria-label="Chiudi la chat">×</button>
   </div>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>
@@ -1573,7 +1571,6 @@ const FAQ = [
   ['Allergie o richieste particolari?', 'Scrivetele nello spazio "Intolleranze & note" della sezione "Conferma": le riceviamo direttamente noi.'],
   ['E per il regalo?', 'La vostra presenza è il regalo più bello. Se desiderate, trovate le coordinate nella sezione "Un gesto d\'affetto".']
 ];
-$('faqList').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 
 const chatBox = $('chat'), chatFab = $('chatFab'), chatLog = $('chatLog'), chatInput = $('chatInput');
 let chatHist = [], chatBusy = false, chatGreeted = false;
@@ -1589,7 +1586,7 @@ function toggleChat(open) {
   chatFab.setAttribute('aria-expanded', open ? 'true' : 'false');
   if (open && !chatGreeted) {
     chatGreeted = true;
-    addMsg('Ciao! Posso aiutarvi con le informazioni sul matrimonio: orari, luogo, come arrivare, programma. Scegliete una domanda qui sotto oppure scrivetela.', 'bot');
+    addMsg('Ciao! Sono il wedding planner digitale di Noemi e Davide. So tutto su orari, luogo, strade e programma: scegliete una domanda qui sotto oppure scrivetela.', 'bot');
   }
 }
 chatFab.addEventListener('click', () => toggleChat(!chatBox.classList.contains('open')));
