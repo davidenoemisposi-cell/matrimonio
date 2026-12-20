@@ -155,16 +155,14 @@ a{color:inherit}
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--paper);
   padding:calc(96 * var(--fp)) calc(20 * var(--fp)) calc(30 * var(--fp))}
 .door .back .shade{opacity:.5}
-.invite.open .door-l{transform:rotateY(-180deg)}
-.invite.open .door-r{transform:rotateY(180deg)}
+.door{transition:transform 1.9s var(--ease),opacity .8s ease 1.05s}
+.door-r{transition-delay:.14s,1.19s}
+.invite.open .door-l{transform:rotateY(-158deg);opacity:0}
+.invite.open .door-r{transform:rotateY(158deg);opacity:0}
 .invite.open .front .shade{opacity:.55}
 .invite.open .back .shade{opacity:0}
 /* a fine apertura le ante diventano pannelli piatti: niente 3D, niente sfarfallio */
-.invite.settled .door{transition:none;transform-style:flat}
-.invite.settled .door-l{transform:translateX(-100%)}
-.invite.settled .door-r{transform:translateX(100%)}
-.invite.settled .front,.invite.settled .shade,.invite.settled .seal,.invite.settled .band,.invite.settled .ring{display:none}
-.invite.settled .back{transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;box-shadow:var(--drop)}
+.invite.settled .door,.invite.settled .seal,.invite.settled .band,.invite.settled .halo{display:none}
 
 .pumo-link{display:flex;flex-direction:column;align-items:center;text-decoration:none;position:relative;z-index:1}
 .pumo{position:relative;width:calc(170 * var(--fp))}
@@ -196,10 +194,17 @@ a{color:inherit}
 .seal text{font-family:var(--script)}
 .seal:focus-visible{outline:none}
 .seal:focus-visible svg{filter:drop-shadow(0 0 6px rgba(212,168,90,.9))}
-.ring{position:absolute;left:50%;top:calc(56% + var(--W) * .085);width:calc(var(--W) * .34);aspect-ratio:1;z-index:5;border-radius:50%;
-  border:1px solid rgba(251,245,230,.75);transform:translate(-50%,-50%);animation:ring 2.8s ease-out 1s infinite;pointer-events:none;opacity:0}
-@keyframes ring{0%{opacity:.8;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
-.invite.opening .ring{display:none}
+/* alone dorato: la sagoma del sigillo si espande e si dissolve in polvere d'oro */
+.halo{position:absolute;left:50%;top:calc(56% + var(--W) * .085);width:calc(var(--W) * .4);aspect-ratio:1;z-index:5;
+  transform:translate(-50%,-50%);pointer-events:none;overflow:visible;filter:drop-shadow(0 0 3px rgba(233,200,119,.75))}
+.halo use{fill:none;stroke-linecap:round;transform-box:fill-box;transform-origin:center;opacity:0;animation:halo 3.6s ease-out 1s infinite}
+.halo .h1{stroke:#D9B466;stroke-width:5}
+.halo .h2{stroke:#F1DDA6;stroke-width:13;stroke-dasharray:1 31;animation-delay:1.15s;--r:5deg;--s:1.7}
+.halo .h3{stroke:#E2BE73;stroke-width:10;stroke-dasharray:1 47;animation-delay:1.4s;--r:-7deg;--s:1.9}
+.halo .h4{stroke:#FFF3CF;stroke-width:8;stroke-dasharray:1 73;animation-delay:1.7s;--r:11deg;--s:2.1}
+@keyframes halo{0%{opacity:0;transform:scale(.98)}10%{opacity:.95}60%{opacity:.35}100%{opacity:0;transform:scale(var(--s,1.45)) rotate(var(--r,0deg))}}
+.invite.opening .halo use{animation:haloBurst 1.3s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:0s}
+@keyframes haloBurst{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(calc(var(--s,1.45) * 1.5)) rotate(calc(var(--r,0deg) * 2))}}
 .invite.opening .seal{animation:sealOff .75s cubic-bezier(.5,0,.3,1) forwards;pointer-events:none}
 @keyframes sealOff{
   0%{transform:translate(-50%,-50%) scale(1)}
@@ -609,31 +614,17 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
 
     <div class="door door-l">
       <div class="face front"><i class="frame"></i><i class="shade"></i></div>
-      <div class="face back"><i class="frame"></i>
-        <a class="pumo-link" href="#conferma">
-          <div class="pumo"><img src="assets/pumo.png" alt=""><span>RSVP</span></div>
-          <p class="pumo-cap">Confermate<br>la vostra presenza</p>
-        </a>
-        <i class="shade"></i>
-      </div>
+      <div class="face back"><i class="frame"></i><i class="shade"></i></div>
     </div>
     <div class="door door-r" aria-hidden="true">
       <div class="face front"><i class="frame"></i><i class="shade"></i></div>
-      <div class="face back"><i class="frame"></i>
-        <p class="d-title">i dettagli</p>
-        <svg class="sprig"><use href="#sprig"/></svg>
-        <div class="d-sec"><p class="d-lab">Location</p><p class="d-val">Masseria La Macina</p><p class="d-txt">S.S. 379 · Fasano (BR)</p></div>
-        <div class="d-rule"><i></i></div>
-        <div class="d-sec"><p class="d-lab">Cerimonia</p><p class="d-val">ore 17:00</p><p class="d-txt">a seguire<br>il ricevimento</p></div>
-        <div class="d-rule"><i></i></div>
-        <div class="d-sec"><p class="d-lab">Conferma</p><p class="d-txt">attraverso<br>questo sito</p></div>
-        <svg class="sprig"><use href="#sprig"/></svg>
-        <i class="shade"></i>
-      </div>
+      <div class="face back"><i class="frame"></i><i class="shade"></i></div>
     </div>
 
     <div class="band" aria-hidden="true"></div>
-    <span class="ring" aria-hidden="true"></span>
+    <svg class="halo" viewBox="0 0 1000 1000" aria-hidden="true">
+      <use class="h1" href="#sealPath"/><use class="h2" href="#sealPath"/><use class="h3" href="#sealPath"/><use class="h4" href="#sealPath"/>
+    </svg>
     <button class="seal" id="seal" aria-label="Apri l'invito">
       <svg viewBox="0 0 1000 1000" aria-hidden="true">
         <use href="#sealPath" fill="url(#sealPaper)"/>
@@ -641,7 +632,7 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
           <use href="#sealPath" stroke="#fff" stroke-width="7" transform="translate(3 4)" opacity=".9"/>
           <use href="#sealPath" stroke="#B9B195" stroke-width="6"/>
         </g>
-        <g font-size="340" text-anchor="middle">
+        <g font-size="340" text-anchor="middle" id="mono">
           <g fill="#fff" opacity=".8" transform="translate(2 4)"><text x="400" y="565">N</text><text x="598" y="668">D</text></g>
           <g fill="#5A6A4F"><text x="400" y="565">N</text><text x="598" y="668">D</text></g>
         </g>
@@ -1140,22 +1131,31 @@ function openInvite() {
   if (opened) return;
   opened = true;
   if (reduce) { invite.classList.add('opening', 'open'); heroLum.classList.add('lit'); settle(); return; }
-  const s = Math.min(1, (innerWidth - 18) / (2 * invite.offsetWidth)), zoom = s < .97;
   hero.classList.add('busy');
-  invite.classList.add('opening');                       // il sigillo si stacca, la fascia scivola via
-  setTimeout(() => {                                     // le ante si aprono
-    invite.classList.add('open');
-    if (zoom) { stage.style.setProperty('--wide', s); stage.classList.add('wide'); }
-  }, 620);
-  if (zoom) {                                            // schermi stretti: sguardo d'insieme, poi il cartoncino
-    setTimeout(() => { stage.classList.add('focus'); stage.classList.remove('wide'); }, 3250);
-    setTimeout(() => heroLum.classList.add('lit'), 3900);
-    setTimeout(settle, 4850);
-  } else {
-    setTimeout(() => heroLum.classList.add('lit'), 2100);
-    setTimeout(settle, 2900);
-  }
+  invite.classList.add('opening');                       // polvere d'oro, il sigillo si stacca, la fascia scivola via
+  setTimeout(() => invite.classList.add('open'), 620);   // le ante si aprono e svaniscono
+  setTimeout(() => heroLum.classList.add('lit'), 2100);
+  setTimeout(settle, 3000);
 }
+
+/* monogramma centrato nel sigillo, misurando l'inchiostro reale delle lettere */
+function centerMono() {
+  try {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '340px "Pinyon Script", cursive'; ctx.textAlign = 'center';
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    [['N', 400, 565], ['D', 598, 668]].forEach(([ch, x, y]) => {
+      const m = ctx.measureText(ch);
+      x0 = Math.min(x0, x - m.actualBoundingBoxLeft); x1 = Math.max(x1, x + m.actualBoundingBoxRight);
+      y0 = Math.min(y0, y - m.actualBoundingBoxAscent); y1 = Math.max(y1, y + m.actualBoundingBoxDescent);
+    });
+    const b = document.querySelector('#seal use').getBBox();
+    const dx = b.x + b.width / 2 - (x0 + x1) / 2, dy = b.y + b.height / 2 - (y0 + y1) / 2;
+    document.getElementById('mono').setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
+  } catch (e) {}
+}
+centerMono();
+if (document.fonts && document.fonts.load) document.fonts.load('340px "Pinyon Script"').then(centerMono, () => {});
 invite.addEventListener('click', e => { if (!opened) { e.preventDefault(); openInvite(); } });
 
 const nav = document.getElementById('nav');
