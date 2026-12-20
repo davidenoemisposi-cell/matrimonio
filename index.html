@@ -900,7 +900,8 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
     <h2 class="sec-title gold-text gold-light rv rv-title">Pre-wedding</h2>
     <p class="small rv" style="color:rgba(251,245,230,.8);margin-top:6px">Masseria Capece · Pezze di Greco</p>
     <div class="rule rv" style="color:rgba(251,245,230,.6)"><i></i></div>
-    <p class="lead rv" style="margin-top:24px">La sera prima del grande giorno ci piacerebbe passare del tempo con gli amici più stretti, tra un aperitivo in piscina e un pizza party sotto le stelle.</p>
+    <p class="lead rv" style="margin-top:24px">La sera prima del grande giorno ci piacerebbe passare del tempo con gli amici più stretti: un aperitivo e poi la cena, insieme.</p>
+    <p class="small rv" style="color:rgba(251,245,230,.8);margin-top:18px">Portate il costume · abbigliamento informale</p>
   </div>
 </section>
 
@@ -909,9 +910,10 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
   <div class="wrap" style="text-align:center">
     <p class="eyebrow rv rv-track" id="postweddingWhen"></p>
     <h2 class="sec-title gold-text rv rv-title">Post-wedding</h2>
-    <p class="small rv" style="margin-top:6px">Colazione in piscina · in masseria</p>
+    <p class="small rv" style="margin-top:6px">Colazione in piscina · Masseria La Macina</p>
     <div class="rule rv"><i></i></div>
     <p class="lead rv" style="margin-top:24px">La festa non finisce a mezzanotte: la mattina dopo ci ritroviamo a bordo piscina per una colazione lenta, tra un tuffo e gli ultimi brindisi.</p>
+    <p class="small rv" style="margin-top:18px">Portate il costume · abbigliamento informale</p>
   </div>
 </section>
 
@@ -1041,7 +1043,7 @@ const WEDDING = {
   icsStart: '20270826T150000Z', icsEnd: '20270827T000000Z',
   title: 'Matrimonio Noemi e Davide',
   prewedding: '25 agosto 2027 · dalle 19:00',
-  postwedding: '27 agosto 2027 · dalle 10:00',
+  postwedding: '27 agosto 2027 · dalle 9:00',
   nightPre: 'Mercoledì 25 agosto',
   nightWedding: 'Giovedì 26 agosto'
 };
@@ -1061,12 +1063,12 @@ const VENUE = {
   fromBari: 'Aeroporto Karol Wojtyła<br><b>circa 50 minuti</b>',
   fromBrindisi: 'Aeroporto del Salento<br><b>circa 40 minuti</b>'
 };
-const TIMELINE = [                     // orari indicativi: da confermare
-  ['17:00', 'Cerimonia', 'Scambio delle promesse', 'anelli'],
+const TIMELINE = [
+  ['17:00', 'Cerimonia', 'Rito civile, all\u2019aperto', 'anelli'],
   ['18:30', 'Aperitivo', 'In giardino, tra gli ulivi', 'calice'],
   ['20:30', 'Cena', 'Sotto le stelle', 'cena'],
   ['23:00', 'Primo ballo', 'La prima canzone', 'cuore'],
-  ['23:30', 'Festa & musica', 'Fino a tardi', 'musica']
+  ['23:30', 'Festa & musica', 'Fino a notte inoltrata', 'musica']
 ];
 const GIFT = {
   holder: 'Noemi … & Davide …',        // da completare
@@ -1565,7 +1567,10 @@ const FAQ = [
   ['C\'è parcheggio?', `${metaOf('Parcheggio')}.`],
   ['Come ci si veste?', `Dress code: ${metaOf('Dress code').toLowerCase()}.`],
   ['Qual è il programma?', TIMELINE.map(([t, ev]) => `${t} ${ev.toLowerCase()}`).join(' · ') + '.'],
-  ['Come confermiamo?', 'Nella sezione "Conferma" toccate i nomi di chi partecipa e poi "Conferma e invia". Potete cambiare le risposte in qualsiasi momento tornando su questo sito, e scrivere lì allergie o intolleranze.'],
+  ['Che rito sarà? E se piove?', 'Sarà un rito civile, all\u2019aperto. In caso di pioggia è prevista una soluzione al coperto.'],
+  ['Fino a che ora dura la festa?', 'Per chi vuole, fino a notte inoltrata.'],
+  ['Come confermiamo?', 'Nella sezione "Conferma" toccate i nomi di chi partecipa e poi "Conferma e invia". Potete cambiare le risposte in qualsiasi momento tornando su questo sito.'],
+  ['Allergie o richieste particolari?', 'Scrivetele nello spazio "Intolleranze & note" della sezione "Conferma": le riceviamo direttamente noi.'],
   ['E per il regalo?', 'La vostra presenza è il regalo più bello. Se desiderate, trovate le coordinate nella sezione "Un gesto d\'affetto".']
 ];
 $('faqList').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');

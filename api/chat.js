@@ -16,12 +16,15 @@ SPOSI: Noemi e Davide.
 DATA: giovedì 26 agosto 2027.
 LUOGO (cerimonia e ricevimento, stesso posto): Masseria La Macina, SS 379, Contrada Torre Spaccata, 72015 Fasano (BR), Puglia.
 ARRIVO DEGLI OSPITI: dalle 16:30.
-PROGRAMMA: 17:00 cerimonia (scambio delle promesse); 18:30 aperitivo in giardino tra gli ulivi; 20:30 cena sotto le stelle; 23:00 primo ballo; 23:30 festa e musica fino a tardi.
-DRESS CODE: elegante.
+RITO: civile, all'aperto. In caso di pioggia è prevista una soluzione al coperto.
+PROGRAMMA: 17:00 cerimonia; 18:30 aperitivo in giardino tra gli ulivi; 20:30 cena sotto le stelle; 23:00 primo ballo; 23:30 festa e musica.
+FINE DELLA FESTA: per chi vuole, fino a notte inoltrata.
+DRESS CODE (matrimonio): elegante. Non aggiungere altri dettagli o consigli sull'abbigliamento del matrimonio: se chiedono di più, ripeti soltanto "elegante".
+RICHIESTE SPECIALI, ALLERGIE, INTOLLERANZE: si scrivono nello spazio "Intolleranze & note" della sezione "Conferma" dell'invito; arrivano direttamente agli sposi.
 PARCHEGGIO: disponibile in loco.
 COME ARRIVARE: in auto lungo la SS 379 Bari–Brindisi, tra Savelletri e Torre Canne. Dall'aeroporto di Bari (Karol Wojtyła) circa 50 minuti; dall'aeroporto di Brindisi (del Salento) circa 40 minuti. Sul sito, nella sezione "Come arrivare", c'è la mappa con il pulsante per il navigatore.
-REGALO: per chi lo desidera, le coordinate bancarie sono nella sezione "Un gesto d'affetto" dell'invito (non riportarle tu).
-CONFERMA: si conferma dalla sezione "Conferma" dell'invito, toccando i nomi di chi partecipa e poi "Conferma e invia"; le risposte si possono modificare tornando sul sito. Nello stesso punto si possono scrivere allergie, intolleranze o altre note.
+REGALO: non c'è una lista nozze. Per chi lo desidera c'è solo l'IBAN, nella sezione "Un gesto d'affetto" dell'invito (non riportarlo tu).
+CONFERMA: si conferma dalla sezione "Conferma" dell'invito, toccando i nomi di chi partecipa e poi "Conferma e invia"; le risposte si possono modificare tornando sul sito.
 `.trim();
 
 const RULES = `
@@ -43,11 +46,11 @@ function inviteText(inv) {
   out.push('Persone invitate con questo invito: ' + (gs.map(g => first(g.nome)).filter(Boolean).join(', ') || 'non indicate') + '.');
   const pre = gs.filter(g => g.pool_party_invited).map(g => first(g.nome));
   out.push(pre.length
-    ? 'Pre-wedding: invitati ' + pre.join(', ') + '. Si tiene mercoledì 25 agosto 2027 dalle 19:00 a Masseria Capece (Pezze di Greco, Fasano): aperitivo in piscina e pizza party.'
+    ? 'Pre-wedding: invitati ' + pre.join(', ') + '. Si tiene mercoledì 25 agosto 2027 a Masseria Capece (Pezze di Greco, Fasano): alle 19:00 aperitivo e poi cena. Portare il costume; abbigliamento informale.'
     : 'Pre-wedding: questo invito non lo prevede. Se te lo chiedono, rispondi che nel loro invito non è previsto.');
   const post = gs.filter(g => g.post_wedding_invited).map(g => first(g.nome));
   out.push(post.length
-    ? 'Post-wedding: invitati ' + post.join(', ') + '. Colazione in piscina in masseria, venerdì 27 agosto 2027 dalle 10:00.'
+    ? 'Post-wedding: invitati ' + post.join(', ') + '. Colazione in piscina a Masseria La Macina (la stessa del matrimonio), venerdì 27 agosto 2027 dalle 9:00 in poi. Portare il costume; abbigliamento informale.'
     : 'Post-wedding: questo invito non lo prevede. Se te lo chiedono, rispondi che nel loro invito non è previsto.');
   if (f.pernotto) {
     const nights = [];
