@@ -247,6 +247,8 @@ a{color:inherit}
    BASE SEZIONI + ANIMAZIONI D'INGRESSO
    ========================================================= */
 section{position:relative}
+/* ogni sezione sale di un pixel sulla precedente: i bordi non lasciano mai intravedere lo sfondo */
+section+section,.closing{margin-top:-1px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
 .sec{padding:84px 0}
 .sec-head{text-align:center;margin-bottom:48px}
@@ -415,7 +417,7 @@ section{position:relative}
 .dn-thumb .moon{opacity:0;transform:scale(.5) rotate(-60deg)}
 .luogo.is-night .dn-thumb .sun{opacity:0;transform:scale(.5) rotate(60deg)}
 .luogo.is-night .dn-thumb .moon{opacity:1;transform:none}
-.l-info{position:relative;padding:26px 0 150px}
+.l-info{position:relative;padding:26px 0 120px}
 .l-info .stars{opacity:0;transition:opacity 2.5s ease-in-out}
 .luogo.is-night .l-info .stars{opacity:.9}
 .l-grid{display:grid;gap:34px;max-width:900px;margin:0 auto;align-items:center}
