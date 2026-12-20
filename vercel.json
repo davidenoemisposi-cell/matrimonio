@@ -1,5 +1,8 @@
 {
   "crons": [
     { "path": "/api/keepalive", "schedule": "17 5 * * *" }
-  ]
+  ],
+  "functions": {
+    "api/chat.js": { "maxDuration": 30 }
+  }
 }
