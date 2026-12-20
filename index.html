@@ -1340,6 +1340,7 @@ const DEMO = {
   ]
 };
 const confirmBtn = $('confirmBtn');
+let inviteGuests = [];
 
 function emptyState(msg) {
   $('guestsWedding').innerHTML = `<p class="empty">${esc(msg)}</p>`;
@@ -1364,9 +1365,12 @@ async function loadData() {
   else {
     if (!token) return emptyState('Aprite il link personale che vi abbiamo inviato per confermare la vostra presenza.');
     if (typeof supabaseClient === 'undefined') return emptyState('Servizio di conferma momentaneamente non disponibile.');
-    const { data: fam, error: famError } = await supabaseClient.from('families').select('*').eq('token', token).single();
-    if (famError || !fam) return emptyState('Invito non trovato: controllate il link ricevuto.');
-    family = fam;
+    /* lettura protetta: il database restituisce solo l'invito di questo token */
+    const { data: inv, error: invError } = await supabaseClient.rpc('get_invite', { p_token: token });
+    if (invError) return emptyState('Servizio di conferma momentaneamente non disponibile, riprovate più tardi.');
+    if (!inv || !inv.family) return emptyState('Invito non trovato: controllate il link ricevuto.');
+    family = inv.family;
+    inviteGuests = inv.guests || [];
   }
 
   if (family.pernotto) {
@@ -1393,11 +1397,7 @@ async function loadData() {
   if (family.intolleranze) $('notesField').value = family.intolleranze;
 
   if (demo) guests = DEMO.guests;
-  else {
-    const { data: gs, error: gErr } = await supabaseClient.from('guests').select('*').eq('family_id', family.id);
-    if (gErr) return emptyState('Errore nel caricamento degli invitati, riprovate più tardi.');
-    guests = gs || [];
-  }
+  else guests = inviteGuests;
   renderGuests();
 }
 
@@ -1432,15 +1432,13 @@ async function confirmRSVP() {
   confirmBtn.textContent = 'Invio in corso…';
   const notes = $('notesField').value.trim();
   try {
-    for (const g of guests) {
-      const { error } = await supabaseClient.from('guests')
-        .update({ presenza_matrimonio: !!g.presenza_matrimonio, presenza_pool_party: !!g.presenza_pool_party })
-        .eq('id', g.id);
-      if (error) throw error;
-    }
-    const famUpdate = { intolleranze: notes || null };
-    const { error } = await supabaseClient.from('families').update(famUpdate).eq('id', family.id);
-    if (error) throw error;
+    /* una sola chiamata protetta: il database accetta modifiche solo per la famiglia di questo token */
+    const { data: ok, error } = await supabaseClient.rpc('save_rsvp', {
+      p_token: token,
+      p_guests: guests.map(g => ({ id: g.id, matrimonio: !!g.presenza_matrimonio, prewedding: !!g.presenza_pool_party })),
+      p_note: notes
+    });
+    if (error || ok !== true) throw (error || new Error('invito non trovato'));
     confirmBtn.textContent = 'Confermato ✓';
     showToast('Grazie! Risposte salvate');
     setTimeout(() => { confirmBtn.disabled = false; confirmBtn.textContent = 'Aggiorna le risposte'; }, 4000);
