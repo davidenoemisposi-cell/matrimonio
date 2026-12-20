@@ -94,22 +94,27 @@ module.exports = async (req, res) => {
     if (!inv) return res.status(403).json({ error: 'invito non trovato' });
     if (inv.limit) return res.status(200).json({ fallback: true, reason: 'limit' });
 
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-    let reply = '';
-    try {
-      const or = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST', signal: ctl.signal,
-        headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: process.env.OPENROUTER_MODEL || MODEL,
-          messages: [{ role: 'system', content: RULES + '\n\nINFORMAZIONI SUL MATRIMONIO\n' + FACTS + '\n\n' + inviteText(inv) }, ...msgs],
-          max_tokens: 320, temperature: 0.3
-        })
-      });
-      const j = await or.json();
-      reply = String((j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim();
-      if (!or.ok) console.error('openrouter', or.status, JSON.stringify(j && j.error || {}).slice(0, 300));
-    } finally { clearTimeout(timer); }
+    const messages = [{ role: 'system', content: RULES + '\n\nINFORMAZIONI SUL MATRIMONIO\n' + FACTS + '\n\n' + inviteText(inv) }, ...msgs];
+    // Il modello può "ragionare" prima di rispondere e consumare così lo spazio della risposta:
+    // primo tentativo senza ragionamento; se torna vuoto o troncato, secondo tentativo con più spazio.
+    async function ask(extra) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+      try {
+        const or = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST', signal: ctl.signal,
+          headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ model: process.env.OPENROUTER_MODEL || MODEL, messages, temperature: 0.3 }, extra))
+        });
+        const j = await or.json();
+        if (!or.ok) console.error('openrouter', or.status, JSON.stringify((j && j.error) || {}).slice(0, 300));
+        const c = j && j.choices && j.choices[0];
+        return { text: String((c && c.message && c.message.content) || '').trim(), cut: !!c && c.finish_reason === 'length' };
+      } catch (e) { return { text: '', cut: false }; }
+      finally { clearTimeout(timer); }
+    }
+    let a = await ask({ max_tokens: 500, reasoning: { enabled: false } });
+    if (!a.text || a.cut) { const b = await ask({ max_tokens: 1500 }); if (b.text && !b.cut) a = b; else if (!a.text) a = b; }
+    const reply = a.text;
 
     if (!reply) return res.status(200).json({ fallback: true, reason: 'model' });
     res.status(200).json({ reply: reply.slice(0, 1200) });

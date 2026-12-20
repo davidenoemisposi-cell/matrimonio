@@ -292,7 +292,7 @@ function guestRow(f, g) {
 }
 function familyCard(f) {
   const place = f.nome_hotel || '';
-  const sel = h('select', { 'aria-label': 'Struttura', onchange: e => { const v = e.target.value, p = PLACES[v]; save(() => api.updFamily(f.id, { nome_hotel: v || null, indirizzo_hotel: p ? p.indirizzo : null, coordinate_hotel: p ? p.coord : null })); } },
+  const sel = h('select', { 'aria-label': 'Struttura', onchange: e => { const v = e.target.value, p = PLACES[v]; save(() => api.updFamily(f.id, { nome_hotel: v || null, indirizzo_hotel: p ? p.indirizzo : null, coordinate_hotel: p ? p.coord : null, link_hotel: null })); } },
     h('option', { value: '' }, '— struttura —'),
     Object.keys(PLACES).map(k => h('option', { value: k, selected: k === place }, k)),
     place && !PLACES[place] ? h('option', { value: place, selected: true }, place) : null);
