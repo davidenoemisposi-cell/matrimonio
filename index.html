@@ -49,6 +49,8 @@ body{
   -webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;width:100%;
 }
 body.locked{overflow:hidden;height:100svh}
+/* finche' l'invito e' chiuso esiste solo l'invito: niente da scorrere, niente posizione da ripristinare */
+body.locked>*:not(.hero):not(.defs){display:none!important}
 img,video,svg{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
@@ -1118,6 +1120,9 @@ document.querySelectorAll('[data-stars]').forEach(svg => {
    ========================================================= */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 scrollTo(0, 0);
+addEventListener('load', () => { if (!opened) scrollTo(0, 0); });
+addEventListener('pagehide', () => scrollTo(0, 0));
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // pagina ripresa dalla memoria: si riparte dall'invito chiuso
 const hero = document.querySelector('.hero');
 const stage = document.getElementById('stage');
 const invite = document.getElementById('invite');
