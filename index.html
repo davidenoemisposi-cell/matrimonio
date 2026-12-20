@@ -261,12 +261,9 @@ section{position:relative}
 /* sfumature tra una sezione e l'altra */
 :root{--fade-d:linear-gradient(to bottom,#000,rgba(0,0,0,.82) 16%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.28) 58%,rgba(0,0,0,.09) 80%,transparent);
   --fade-u:linear-gradient(to top,#000,rgba(0,0,0,.82) 16%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.28) 58%,rgba(0,0,0,.09) 80%,transparent)}
-.fx::before,.fx::after{content:"";position:absolute;left:0;right:0;height:200px;pointer-events:none;z-index:0}
-/* un pixel di colore oltre il bordo: niente fessure chiare tra una sezione e l'altra */
-.fx{box-shadow:0 -1px 0 var(--prev),0 1px 0 var(--next)}
-.luogo{box-shadow:0 1px 0 var(--paper)}
-.fx::before{top:-1px;background:var(--prev);-webkit-mask-image:var(--fade-d);mask-image:var(--fade-d)}
-.fx::after{bottom:-1px;background:var(--next);-webkit-mask-image:var(--fade-u);mask-image:var(--fade-u)}
+.fx{background:linear-gradient(to bottom,var(--prev),color-mix(in srgb,var(--prev) 82%,transparent) 16%,color-mix(in srgb,var(--prev) 55%,transparent) 36%,color-mix(in srgb,var(--prev) 28%,transparent) 58%,color-mix(in srgb,var(--prev) 9%,transparent) 80%,transparent) top/100% 200px no-repeat,
+  linear-gradient(to top,var(--next),color-mix(in srgb,var(--next) 82%,transparent) 16%,color-mix(in srgb,var(--next) 55%,transparent) 36%,color-mix(in srgb,var(--next) 28%,transparent) 58%,color-mix(in srgb,var(--next) 9%,transparent) 80%,transparent) bottom/100% 200px no-repeat,
+  var(--bg)}
 
 /* ingresso: sale dal basso mettendosi a fuoco */
 .rv{opacity:0;transform:translateY(36px);filter:blur(7px);
@@ -330,7 +327,7 @@ section{position:relative}
 
 /* —— notte di luminarie · countdown —— */
 .night{--prev:var(--page);--next:var(--ink-mid);
-  background:radial-gradient(100% 60% at 50% 40%,#3B4735 0%,var(--night) 62%,#222A1E 100%);color:var(--paper);overflow:hidden;text-align:center;padding:150px 0 170px}
+  --bg:radial-gradient(100% 60% at 50% 40%,#3B4735 0%,var(--night) 62%,#222A1E 100%);color:var(--paper);overflow:hidden;text-align:center;padding:150px 0 170px}
 .grain{display:none}
 .stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stars circle{fill:#FFF3D0}
@@ -350,7 +347,7 @@ section{position:relative}
 .night .btn{margin-top:40px;position:relative}
 
 /* —— programma: una linea del tempo sulla carta salvia —— */
-.program{box-shadow:0 -1px 0 var(--ink-mid),0 2px 0 var(--ink-mid);background:var(--ink-mid);color:var(--paper);padding:20px 0 120px;text-align:center;overflow:hidden}
+.program{background:var(--ink-mid);color:var(--paper);padding:20px 0 120px;text-align:center;overflow:hidden}
 .program .lum{width:128px;margin:0 auto 20px}
 .program .lum svg{opacity:.5}
 .program .eyebrow{color:rgba(251,245,230,.72)}
@@ -380,8 +377,8 @@ section{position:relative}
 .luogo{--c1:var(--ink-strong);--c2:var(--ink-mid);--c3:var(--ink-soft);--line:var(--hair);
   background-color:var(--paper);transition:background-color 2.5s ease-in-out;overflow:hidden}
 .luogo.is-night{--c1:#F6EFDD;--c2:rgba(246,239,221,.86);--c3:rgba(246,239,221,.66);--line:rgba(246,239,221,.26);background-color:var(--dusk)}
-.luogo::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:190px;background:var(--paper);-webkit-mask-image:var(--fade-u);mask-image:var(--fade-u);pointer-events:none}
-.l-stage{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--ink-mid)}
+.luogo{--pp:var(--paper);background-image:linear-gradient(to top,var(--pp),color-mix(in srgb,var(--pp) 82%,transparent) 16%,color-mix(in srgb,var(--pp) 55%,transparent) 36%,color-mix(in srgb,var(--pp) 28%,transparent) 58%,color-mix(in srgb,var(--pp) 9%,transparent) 80%,transparent);background-position:bottom;background-size:100% 190px;background-repeat:no-repeat}
+.l-stage{position:relative;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(var(--ink-mid) 72%,rgba(90,106,79,0))}
 /* il dipinto si apre come una finestra ad arco che cresce fino a tutto schermo, seguendo lo scorrimento */
 .l-frame{position:absolute;inset:0;overflow:hidden;--q:calc(1 - var(--p,1));
   clip-path:inset(calc(var(--q) * 15%) calc(var(--q) * 12%) 0 calc(var(--q) * 12%) round calc(var(--q) * 50vw) calc(var(--q) * 50vw) 0 0);will-change:clip-path}
@@ -473,7 +470,7 @@ section{position:relative}
 .nights li::before{content:"";position:absolute;inset:5px;border:1px solid rgba(176,138,62,.35);border-radius:2px;pointer-events:none}
 .nights .nm{display:block;font-family:var(--script);font-size:1.9rem;line-height:1.1;color:var(--ink-strong)}
 .nights .ds{display:block;font-style:italic;font-size:1.02rem;color:var(--ink-soft);margin-top:2px}
-.prewed{--prev:var(--paper);--next:var(--paper);background:var(--ink-mid);color:var(--paper);text-align:center;padding:150px 0}
+.prewed{--prev:var(--paper);--next:var(--paper);--bg:var(--ink-mid);color:var(--paper);text-align:center;padding:150px 0}
 .prewed .eyebrow{color:rgba(251,245,230,.75)}
 .prewed .lead{color:rgba(251,245,230,.92)}
 
@@ -524,7 +521,7 @@ textarea::placeholder{color:var(--ink-faint);font-style:italic}
 .confirm p{font-style:italic;color:var(--ink-soft);font-size:1.05rem;margin-top:14px;line-height:1.5}
 
 /* —— regalo —— */
-.gift{--prev:var(--paper);--next:var(--paper);background:radial-gradient(90% 60% at 50% 45%,#566549,var(--ink-strong) 75%);color:var(--paper);text-align:center;padding:150px 0 160px;overflow:hidden}
+.gift{--prev:var(--paper);--next:var(--paper);--bg:radial-gradient(90% 60% at 50% 45%,#566549,var(--ink-strong) 75%);color:var(--paper);text-align:center;padding:150px 0 160px;overflow:hidden}
 .gift .pumo-art{width:104px;margin:0 auto 14px}
 .gift .eyebrow{color:rgba(251,245,230,.72)}
 .gift .rule{color:rgba(251,245,230,.6)}
