@@ -150,7 +150,8 @@ button{cursor:pointer}
     <canvas id="qrCanvas"></canvas>
     <span class="url" id="qrUrl"></span>
     <div class="row">
-      <a class="btn sm solid" id="qrDl">Scarica PNG</a>
+      <a class="btn sm solid" id="qrSvg" title="Vettoriale, fondo trasparente: per la stampa">Scarica SVG</a>
+      <a class="btn sm" id="qrDl">Scarica PNG</a>
       <button class="btn sm" id="qrCopy">Copia link</button>
       <button class="btn sm" id="qrClose">Chiudi</button>
     </div>
@@ -332,8 +333,18 @@ function showQr(f) {
     const n = qr.getModuleCount(), CELL = 12, M = 4, size = (n + M * 2) * CELL, g = c.getContext('2d');
     c.width = c.height = size; g.fillStyle = '#FBF5E6'; g.fillRect(0, 0, size, size); g.fillStyle = '#3F4C37';
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + M) * CELL, (r + M) * CELL, CELL, CELL);
-    const a = $('qrDl'); a.href = c.toDataURL('image/png');
-    a.download = 'qr-' + (f.nome_famiglia || 'invito').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+    const base = 'qr-' + (f.nome_famiglia || 'invito').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const a = $('qrDl'); a.href = c.toDataURL('image/png'); a.download = base + '.png';
+    // SVG per la stampa: vettoriale, fondo trasparente, un solo tracciato nero (ricolorabile), margine di 4 moduli incluso
+    let d = '';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) {
+      let w = 1; while (k + w < n && qr.isDark(r, k + w)) w++;
+      d += 'M' + (k + M) + ' ' + (r + M) + 'h' + w + 'v1h-' + w + 'z'; k += w - 1;
+    }
+    const side = n + M * 2;
+    const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + side + ' ' + side + '" width="' + side + 'mm" height="' + side + 'mm" shape-rendering="crispEdges"><path fill="#000000" d="' + d + '"/></svg>';
+    const s = $('qrSvg'); if (s.href) URL.revokeObjectURL(s.href);
+    s.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); s.download = base + '.svg';
   }
   $('modal').hidden = false;
 }
